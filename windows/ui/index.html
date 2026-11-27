@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rabt - ربط</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg1:#1e1628;--bg2:#120e1a;--amber:#ffb36b;--amber2:#ff9a5a;--coral:#ff7d8e;--mint:#7ee2c0;--violet:#b9a2ff;
+  --fg:#f6ece2;--muted:#c4b6c8;--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.11);--edge:rgba(255,255,255,.14);
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);color:var(--fg);background:linear-gradient(160deg,var(--bg1),var(--bg2));font-size:14px;-webkit-font-smoothing:antialiased;user-select:none}
+.orbs{position:fixed;inset:0;overflow:hidden;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.75;animation:float 18s ease-in-out infinite}
+.o1{width:520px;height:520px;right:-120px;bottom:-160px;background:radial-gradient(circle,#ff8a4c,#d6455d 60%,transparent 72%)}
+.o2{width:420px;height:420px;left:-100px;top:-120px;background:radial-gradient(circle,#b0508f,#5d2d7a 60%,transparent 72%);animation-delay:-6s}
+.o3{width:300px;height:300px;left:42%;top:30%;background:radial-gradient(circle,#ffb36b55,transparent 70%);animation-delay:-11s;opacity:.45}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-40px,30px) scale(1.08)}}
+.app{position:relative;z-index:1;display:flex;height:100%;padding:16px;gap:16px}
+.glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:0 10px 40px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.18)}
+/* sidebar */
+.side{width:236px;flex:none;border-radius:30px;padding:22px 16px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:baseline;gap:10px;padding:0 8px 4px}
+.brand .ar{font-size:30px;font-weight:700;color:var(--amber);text-shadow:0 0 22px rgba(255,179,107,.55)}
+.brand .en{font-size:20px;font-weight:700}
+.tag{color:var(--muted);font-size:12px;padding:0 8px 22px}
+.nav{display:flex;flex-direction:column;gap:10px}
+.pill{display:flex;align-items:center;gap:12px;height:48px;padding:0 18px 0 14px;border-radius:999px;border:1px solid var(--edge);
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));cursor:pointer;color:var(--muted);font-weight:600;font-size:14px;
+  transition:all .25s cubic-bezier(.2,.8,.2,1);position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.pill:hover{color:var(--fg);transform:translateX(3px);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07))}
+.pill .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);transition:all .25s}
+.pill svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pill.on{color:#2b1a14;border-color:rgba(255,200,140,.8);background:linear-gradient(180deg,#ffc58a,#ffa85f);
+  box-shadow:0 0 0 4px rgba(255,179,107,.14),0 8px 28px rgba(255,150,70,.45),inset 0 1px 0 rgba(255,255,255,.55)}
+.pill.on .ic{background:rgba(255,255,255,.4)}
+.pill.on:hover{transform:none}
+.spacer{flex:1}
+.status{display:flex;align-items:center;gap:9px;padding:10px 14px;border-radius:999px;background:rgba(0,0,0,.18);font-size:12px;color:var(--muted);margin-bottom:10px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint);animation:pulse 2.4s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.mini{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 12px;font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 22px;border-radius:999px;border:1px solid var(--edge);color:var(--fg);font:600 13.5px var(--font);cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.05));transition:all .2s;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
+.btn:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.acc{color:#2b1a14;border-color:rgba(255,200,140,.8);background:linear-gradient(180deg,#ffc58a,#ffa85f);box-shadow:0 6px 22px rgba(255,150,70,.42),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.acc:hover{box-shadow:0 8px 30px rgba(255,150,70,.6)}
+.btn.sm{height:34px;padding:0 16px;font-size:12.5px}
+.btn.danger{color:#ffb4b4}
+/* main */
+.main{flex:1;position:relative;min-width:0}
+.page{position:absolute;inset:0;overflow-y:auto;padding:4px 6px 20px 2px;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.page.on{opacity:1;transform:none;pointer-events:auto}
+.page::-webkit-scrollbar{width:8px}.page::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:8px}
+h1{font-size:26px;font-weight:700;margin:6px 4px 16px;letter-spacing:-.3px}
+.card{border-radius:28px;padding:24px 26px;margin-bottom:16px}
+.card.glow{box-shadow:0 10px 40px rgba(0,0,0,.28),0 0 60px rgba(255,150,70,.16),inset 0 1px 0 rgba(255,255,255,.2);border-color:rgba(255,200,140,.28)}
+.card h2{font-size:15px;font-weight:700;margin-bottom:4px}
+.sub{color:var(--muted);font-size:13px;line-height:1.45}
+.code{display:flex;gap:10px;margin:20px 0 14px}
+.digit{width:58px;height:74px;border-radius:20px;display:grid;place-items:center;font:700 38px "Cascadia Mono",Consolas,ui-monospace,monospace;color:var(--amber);
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid var(--edge);text-shadow:0 0 18px rgba(255,179,107,.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 24px rgba(255,150,70,.12);animation:pop .5s cubic-bezier(.2,1.4,.4,1) backwards}
+.digit.empty{color:rgba(255,255,255,.2);text-shadow:none}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.row{display:flex;align-items:center;gap:14px}
+.grow{flex:1;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.chip{padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--edge);font-size:12.5px;color:var(--muted)}
+.chip b{color:var(--fg);font-weight:600}
+.item{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin-top:10px;transition:all .2s;animation:rise .35s backwards}
+.item:hover{background:rgba(255,255,255,.09)}
+.item.sel{border-color:rgba(255,200,140,.7);background:rgba(255,179,107,.12)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--amber),var(--coral));color:#2b1a14;font-weight:800;flex:none}
+.item .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{width:32px;height:32px;border-radius:50%;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:all .2s;flex:none}
+.x:hover{color:#ff9a9a;background:rgba(255,100,100,.15)}
+.empty{color:var(--muted);text-align:center;padding:26px 0;font-size:13px}
+/* switch rows */
+.sw{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.08)}
+.sw:first-of-type{border-top:0}
+.sw .t{font-weight:600}
+.tg{width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid var(--edge);position:relative;cursor:pointer;transition:all .3s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:all .3s cubic-bezier(.2,1.3,.4,1);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tg.on{background:linear-gradient(180deg,#ffc58a,#ffa85f);box-shadow:0 0 20px rgba(255,150,70,.5)}
+.tg.on::after{left:25px}
+.tg.warn.on{background:linear-gradient(180deg,#ff9a8a,#ff6f6f);box-shadow:0 0 20px rgba(255,100,100,.5)}
+/* inputs */
+input.in,textarea.in{width:100%;border-radius:20px;border:1px solid var(--edge);background:rgba(0,0,0,.22);color:var(--fg);font:14px var(--font);padding:12px 18px;outline:none;transition:all .2s;user-select:text}
+input.in{border-radius:999px;height:46px}
+textarea.in{resize:none;line-height:1.5}
+.in:focus{border-color:rgba(255,200,140,.8);box-shadow:0 0 0 4px rgba(255,179,107,.14)}
+.in::placeholder{color:rgba(255,255,255,.35)}
+.split{display:grid;grid-template-columns:300px 1fr;gap:16px;height:calc(100% - 66px)}
+.split .card{margin:0;display:flex;flex-direction:column;min-height:0}
+.scroll{overflow-y:auto;flex:1;margin:0 -8px;padding:0 8px}
+.scroll::-webkit-scrollbar{width:6px}.scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:6px}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;display:grid;place-items:center;flex:none;transition:all .2s;font-size:13px;color:transparent}
+.check.on{background:var(--mint);border-color:var(--mint);color:#12382c;box-shadow:0 0 12px rgba(126,226,192,.5)}
+.done .t{text-decoration:line-through;opacity:.55}
+.big{font-size:17px;line-height:1.5;word-break:break-word;margin:12px 0 16px;max-height:130px;overflow:auto;user-select:text}
+.tab{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.2);border:1px solid var(--edge);margin-bottom:12px}
+.tab span{padding:7px 18px;border-radius:999px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted);transition:all .2s}
+.tab span.on{background:linear-gradient(180deg,#ffc58a,#ffa85f);color:#2b1a14}
+/* floating bits */
+.toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-90px);z-index:20;padding:12px 24px;border-radius:999px;font-weight:600;transition:transform .45s cubic-bezier(.2,1.2,.4,1)}
+.toast.show{transform:translate(-50%,0)}
+.xfer{position:fixed;right:30px;bottom:26px;width:380px;z-index:15;border-radius:26px;padding:16px 20px;transform:translateY(160px);opacity:0;transition:all .5s cubic-bezier(.2,1,.3,1);border-color:rgba(255,200,140,.5)}
+.xfer.show{transform:none;opacity:1}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff9a5a,#ffc58a);box-shadow:0 0 14px rgba(255,170,90,.8);transition:width .3s linear;position:relative;overflow:hidden}
+.bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:shine 1.4s infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.modal{position:fixed;inset:0;background:rgba(10,6,16,.55);backdrop-filter:blur(8px);z-index:30;display:none;place-items:center}
+.modal.show{display:grid}
+.modal .box{width:440px;border-radius:30px;padding:28px;animation:pop .35s cubic-bezier(.2,1.3,.4,1);background:rgba(50,36,62,.8)}
+.modal h2{font-size:19px;margin-bottom:10px}
+.modal .btns{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+</style></head>
+<body>
+<div class="orbs"><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+<div class="app">
+  <aside class="side glass">
+    <div class="brand"><span class="ar">ربط</span><span class="en">Rabt</span></div>
+    <div class="tag">phone ↔ laptop, same Wi-Fi</div>
+    <nav class="nav" id="nav">
+      <div class="pill on" data-p="connect"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.2" r=".6"/></svg></span>Connect</div>
+      <div class="pill" data-p="files"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>Files &amp; access</div>
+      <div class="pill" data-p="notes"><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg></span>Notes &amp; tasks</div>
+      <div class="pill" data-p="clip"><span class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V4h6v1"/></svg></span>Clipboard</div>
+    </nav>
+    <div class="spacer"></div>
+    <div class="status"><span class="dot"></span><span id="stat">Ready</span></div>
+    <div class="mini"><span>Keep running when window closes</span><div class="tg" id="tgbg"></div></div>
+    <div class="btn danger" id="quit">Quit Rabt</div>
+  </aside>
+  <main class="main">
+    <section class="page on" id="p-connect">
+      <h1>Connect your phone</h1>
+      <div class="card glass glow">
+        <h2>Pairing code</h2>
+        <div class="sub">Open Rabt on the phone, tap Find laptops, then type this code.</div>
+        <div class="code" id="code"></div>
+        <div class="row"><div class="grow"><div class="chips" id="addr"></div></div><div class="sub" id="left"></div><div class="btn acc" id="newcode">New code</div></div>
+      </div>
+      <div class="card glass"><h2>Paired phones</h2><div id="phones"></div></div>
+    </section>
+    <section class="page" id="p-files">
+      <h1>Files &amp; access</h1>
+      <div class="card glass">
+        <div class="row"><div class="grow"><h2>Shared folders</h2><div class="sub">The phone sees these folders.</div></div>
+          <div class="btn acc sm" id="addroot">+ Add folder</div></div>
+        <div id="roots"></div>
+      </div>
+      <div class="card glass" id="switches"></div>
+    </section>
+    <section class="page" id="p-notes">
+      <h1>Notes &amp; tasks</h1>
+      <div class="split">
+        <div class="card glass"><div class="row" style="margin-bottom:6px"><h2 class="grow">All</h2><div class="btn acc sm" id="newitem">+ New</div></div><div class="scroll" id="items"></div></div>
+        <div class="card glass glow">
+          <div class="tab" id="kind"><span class="on" data-k="note">Note</span><span data-k="task">Task</span></div>
+          <input class="in" id="e-title" placeholder="Title" style="margin-bottom:12px">
+          <textarea class="in" id="e-body" placeholder="Write here..." style="flex:1"></textarea>
+          <div class="row" style="margin-top:14px"><div class="btn acc" id="save">Save</div><div class="btn" id="del">Delete</div><div class="grow"></div><div class="sub" id="e-msg"></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="page" id="p-clip">
+      <h1>Clipboard</h1>
+      <div class="card glass glow"><div class="row"><h2 class="grow">Latest</h2><div class="sub" id="c-who"></div></div>
+        <div class="big" id="c-text">Nothing yet. Copy something on the laptop or send from the phone.</div>
+        <div class="btn sm" id="c-copy">Copy again</div></div>
+      <div class="card glass"><h2>Send to phone</h2><div class="row" style="margin-top:12px"><input class="in" id="c-in" placeholder="Type or paste text..."><div class="btn acc" id="c-send">Send</div></div>
+        <div class="sub" style="margin-top:10px">Anything you copy on this laptop is also sent to the phone automatically.</div></div>
+      <div class="card glass"><h2>History</h2><div id="hist"></div></div>
+    </section>
+  </main>
+</div>
+<div class="toast glass" id="toast"></div>
+<div class="xfer glass" id="xfer"><div class="row"><b class="grow" id="x-name">Receiving</b><span class="sub" id="x-pct"></span></div><div class="bar"><i id="x-bar"></i></div><div class="sub" id="x-info"></div></div>
+<div class="modal" id="modal"><div class="box glass"><h2 id="m-t"></h2><div class="sub" id="m-b" style="font-size:14px"></div><div class="btns"><div class="btn" id="m-no">Cancel</div><div class="btn acc" id="m-yes">Turn on</div></div></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S=null, page=(location.hash||"#connect").slice(1), cur=null, kind="note", lastEv=0, sigs={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function act(d){const r=await fetch("/api/act",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)});const j=await r.json();if(j.error)toast(j.error);else if(j.ok===false)toast(j.error||"Failed");return j}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
+function go(p){page=p;$$(".page").forEach(e=>e.classList.toggle("on",e.id==="p-"+p));$$(".pill").forEach(e=>e.classList.toggle("on",e.dataset.p===p))}
+$$(".pill").forEach(e=>e.onclick=()=>go(e.dataset.p)); go(page);
+function ask(t,b,yes){return new Promise(r=>{$("#m-t").textContent=t;$("#m-b").textContent=b;$("#m-yes").textContent=yes;$("#modal").classList.add("show");
+  $("#m-yes").onclick=()=>{$("#modal").classList.remove("show");r(true)};$("#m-no").onclick=()=>{$("#modal").classList.remove("show");r(false)}})}
+function once(k,v,fn){const s=JSON.stringify(v);if(sigs[k]!==s){sigs[k]=s;fn()}}
+const fmt=n=>n>=2**30?(n/2**30).toFixed(1)+" GB":n>=2**20?(n/2**20).toFixed(1)+" MB":n>=1024?Math.round(n/1024)+" KB":n+" B";
+const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+function render(){
+  const s=S;
+  once("code",[s.code],()=>{$("#code").innerHTML=(s.code||"······").split("").map((d,i)=>`<div class="digit ${s.code?"":"empty"}" style="animation-delay:${i*50}ms">${d}</div>`).join("")});
+  $("#left").textContent=s.code?"Expires in "+mmss(s.code_left):"Code expired";
+  once("addr",[s.ips,s.port],()=>{$("#addr").innerHTML=s.ips.map(i=>`<span class="chip">Address <b>${esc(i)}</b></span>`).join("")+`<span class="chip">Port <b>${s.port}</b></span>`});
+  once("phones",s.phones,()=>{$("#phones").innerHTML=s.phones.length?s.phones.map((p,i)=>`<div class="item" style="animation-delay:${i*40}ms"><div class="avatar">${esc(p.name[0]||"P").toUpperCase()}</div><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">Paired</div></div><div class="btn sm danger" data-rev="${p.id}">Remove</div></div>`).join(""):'<div class="empty">No phone paired yet.</div>';
+    $$("[data-rev]").forEach(e=>e.onclick=()=>act({op:"revoke",id:e.dataset.rev}))});
+  once("roots",s.roots,()=>{$("#roots").innerHTML=s.roots.length?s.roots.map((r,i)=>`<div class="item"><div class="avatar" style="background:linear-gradient(135deg,#ffb36b,#ff7d8e)">▤</div><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.path)}</div></div><div class="x" data-dr="${i}" title="Stop sharing">✕</div></div>`).join(""):'<div class="empty">No folders yet. Add one so the phone has something to browse.</div>';
+    $$("[data-dr]").forEach(e=>e.onclick=()=>act({op:"del_root",index:+e.dataset.dr}))});
+  once("sw",[s.full,s.rc,s.upload],()=>{$("#switches").innerHTML=[
+    ["full","Whole laptop (every drive)","Off by default. When on, a paired phone can browse, download and upload anywhere on this laptop.",s.full,"warn"],
+    ["rc","Phone can control this laptop","Mouse, keyboard, volume, slides.",s.rc,""],
+    ["upload","Phone can upload files","Into the shared folders (or anywhere when whole-laptop access is on).",s.upload,""]].map(r=>
+    `<div class="sw"><div class="grow"><div class="t">${r[1]}</div><div class="sub">${r[2]}</div></div><div class="tg ${r[3]?"on":""} ${r[4]}" data-k="${r[0]}"></div></div>`).join("");
+    $$("#switches .tg").forEach(e=>e.onclick=async()=>{const k=e.dataset.k,on=!e.classList.contains("on");
+      if(k==="full"&&on&&!await ask("Allow the whole laptop?","A paired phone will be able to read, copy and upload ANY file on this laptop. Rabt is not encrypted yet (plain HTTP on your Wi-Fi), so only use this on a network you trust, and remove phones you no longer use.","Turn on"))return;
+      act({op:"set",key:k,value:on})})});
+  $("#tgbg").classList.toggle("on",s.bg);
+  once("items",[s.items,cur],()=>{$("#items").innerHTML=s.items.length?s.items.map((it,i)=>`<div class="item ${it.done?"done":""} ${it.id===cur?"sel":""}" data-id="${it.id}" style="animation-delay:${Math.min(i,8)*30}ms">${it.kind==="task"?`<div class="check ${it.done?"on":""}" data-ck="${it.id}">✓</div>`:'<div class="avatar" style="width:30px;height:30px;font-size:13px;background:linear-gradient(135deg,#b9a2ff,#ff7d8e)">✎</div>'}<div class="grow"><div class="t">${esc(it.title)}</div><div class="s">${esc((it.body||"").split("\n")[0]||(it.kind==="task"?"Task":"Note"))}</div></div></div>`).join(""):'<div class="empty">Nothing here yet.</div>';
+    $$("#items .item").forEach(e=>e.onclick=ev=>{if(ev.target.dataset.ck)return;pick(e.dataset.id)});
+    $$("[data-ck]").forEach(e=>e.onclick=()=>act({op:"toggle_done",id:e.dataset.ck}))});
+  once("clip",[s.clip,s.history],()=>{const c=s.clip;$("#c-who").textContent=c.seq?"From your "+c.from:"";if(c.seq)$("#c-text").textContent=c.text.slice(0,600);
+    $("#hist").innerHTML=s.history.length?s.history.map(h=>`<div class="item" data-ct="${esc(h.text)}"><div class="avatar" style="width:32px;height:32px;font-size:12px">${h.from==="phone"?"P":"L"}</div><div class="grow"><div class="t">${esc(h.text.replace(/\n/g," ").slice(0,90))}</div><div class="s">${h.from==="phone"?"From phone":"From laptop"} · click to copy</div></div></div>`).join(""):'<div class="empty">Nothing copied yet.</div>';
+    $$("[data-ct]").forEach(e=>e.onclick=()=>{act({op:"copy_local",text:e.dataset.ct});toast("Copied")})});
+  const t=s.transfer,x=$("#xfer");
+  if(t){const done=t.done,tot=Math.max(1,t.total),el=Math.max(.01,s.now-t.t0),rate=done/el,left=el>.8&&rate>0?(tot-done)/rate:0;
+    x.classList.add("show");$("#x-name").textContent="Receiving "+t.name;$("#x-pct").textContent=Math.floor(done/tot*100)+"%";$("#x-bar").style.width=(done/tot*100)+"%";
+    $("#x-info").textContent=fmt(done)+" of "+fmt(tot)+"  ·  "+fmt(rate)+"/s  ·  "+(left?mmss(left)+" left":"…")}
+  else x.classList.remove("show");
+  for(const e of s.events){if(e.id>lastEv){if(lastEv||true){if(e.kind==="paired")toast("Paired with "+e.data);else if(e.kind==="upload")toast("Received "+e.data)}lastEv=e.id}}
+  $("#stat").textContent="Ready on port "+s.port;
+}
+function pick(id){const it=S.items.find(i=>i.id===id);if(!it)return;cur=id;kind=it.kind;$("#e-title").value=it.title;$("#e-body").value=it.body||"";setKind();sigs.items=null;render()}
+function setKind(){$$("#kind span").forEach(e=>e.classList.toggle("on",e.dataset.k===kind))}
+$$("#kind span").forEach(e=>e.onclick=()=>{kind=e.dataset.k;setKind()});
+$("#newitem").onclick=()=>{cur=null;kind="note";$("#e-title").value="";$("#e-body").value="";setKind();sigs.items=null;render();$("#e-title").focus()};
+$("#save").onclick=async()=>{const j=await act({op:"save_item",id:cur,kind,title:$("#e-title").value,body:$("#e-body").value});if(j.ok){cur=j.id;$("#e-msg").textContent="Saved";setTimeout(()=>$("#e-msg").textContent="",1800)}};
+$("#del").onclick=async()=>{if(cur){await act({op:"delete_item",id:cur});$("#newitem").onclick()}};
+$("#newcode").onclick=()=>act({op:"new_code"});
+$("#addroot").onclick=()=>act({op:"add_root"});
+$("#c-send").onclick=async()=>{const v=$("#c-in").value.trim();if(v){await act({op:"send_phone",text:v});$("#c-in").value="";toast("Sent to phone")}};
+$("#c-in").onkeydown=e=>{if(e.key==="Enter")$("#c-send").onclick()};
+$("#c-copy").onclick=()=>{if(S.clip.text){act({op:"copy_local",text:S.clip.text});toast("Copied")}};
+$("#tgbg").onclick=()=>act({op:"set",key:"bg",value:!S.bg});
+$("#quit").onclick=async()=>{if(await ask("Quit Rabt?","Your phone will stop syncing until you open Rabt again.","Quit")){act({op:"quit"});document.body.innerHTML='<div style="display:grid;place-items:center;height:100%;color:#b3a4b8;font:16px sans-serif">Rabt has stopped. You can close this window.</div>'}};
+async function tick(){let d=900;try{const r=await fetch("/api/state");S=await r.json();render();if(S.transfer)d=250}catch(e){}setTimeout(tick,d)}
+tick();
+</script></body></html>
