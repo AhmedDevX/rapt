@@ -86,3 +86,4 @@ MIT, see LICENSE.
 
 ## Changelog
 - 2.2.1: Fixed the desktop window sometimes showing only "Open Rabt from its own window." The launch key is now exchanged for a cookie and redirected to a clean URL, and each launch uses a fresh browser profile so no old window or stale cookie is restored. Rabt never opens a normal browser tab: if neither Edge nor Chrome is found, it shows a message and exits. Add folder now uses a native Windows dialog (PowerShell), which also works in the .exe.
+- 2.2.2: Fixed a second copy of Rabt silently sharing the same ports on Windows (so the new window talked to an old, invisible copy and showed "out of date"). Ports are now exclusive; starting Rabt while it is already running just reopens its window. If an old Rabt still holds the phone port, a message tells you to close Rabt.exe in Task Manager. The app window starts with Edge sync and sign-in prompts turned off.

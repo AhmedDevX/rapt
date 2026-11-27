@@ -452,6 +452,18 @@ def local_ips():
     return sorted(i for i in ips if not i.startswith("127."))
 
 
+class ExclusiveServer(ThreadingHTTPServer):
+    """Refuses to share a port. On Windows, SO_REUSEADDR lets a second copy bind the same port and
+    then connections go to either copy at random, so use SO_EXCLUSIVEADDRUSE there."""
+    allow_reuse_address = not sys.platform.startswith("win")
+    daemon_threads = True
+
+    def server_bind(self):
+        if sys.platform.startswith("win"):
+            self.socket.setsockopt(socket.SOL_SOCKET, getattr(socket, "SO_EXCLUSIVEADDRUSE", -5), 1)
+        super().server_bind()
+
+
 class Host:
     def __init__(self, state, port=HTTP_PORT, disco_port=DISCO_PORT, rc_port=RC_PORT):
         self.state, self.port, self.disco_port, self.rc_port = state, port, disco_port, rc_port
@@ -460,7 +472,7 @@ class Host:
         self._stop = False
 
     def start(self):
-        self.httpd = ThreadingHTTPServer(("0.0.0.0", self.port), make_handler(self.state))
+        self.httpd = ExclusiveServer(("0.0.0.0", self.port), make_handler(self.state))
         self.httpd.daemon_threads = True
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         threading.Thread(target=self._disco, daemon=True).start()

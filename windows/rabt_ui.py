@@ -301,8 +301,16 @@ class Ui:
         return H
 
     def start(self):
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", self.port), self.handler())
-        self.httpd.daemon_threads = True
+        last = None
+        for p in ([self.port] if self.port == 0 else range(self.port, self.port + 10)):
+            try:
+                self.httpd = core.ExclusiveServer(("127.0.0.1", p), self.handler())
+                break
+            except OSError as e:
+                last = e
+        else:
+            raise last
+        self.port = self.httpd.server_address[1]
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
         threading.Thread(target=self._clip_loop, daemon=True).start()
         threading.Thread(target=self._watch, daemon=True).start()
@@ -376,7 +384,8 @@ def open_window(url):
     prof = tempfile.mkdtemp(prefix="rabt-ui-")   # fresh profile each run: no restored old windows or stale cookies
     try:
         subprocess.Popen([exe, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1040,720",
-                          "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"])
+                          "--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-extensions",
+                          "--disable-features=Translate,msEdgeSyncConsent,msImplicitSignin,msEdgeSigninConsent,msEdgeOnRamp"])
         return True
     except Exception as e:
         message_box("Rabt", "Rabt could not open its window (%s)." % e)

@@ -7,35 +7,42 @@ import rabt_ui
 from rabt_rc import RemoteControl
 
 
-def reopen_existing():
-    """Another Rabt is already running: just open its window again."""
+def existing_instance_url():
+    """URL of an already running Rabt window server that accepts its own key, or None."""
+    import http.client
     try:
         with open(os.path.join(core.config_dir(), "ui.json")) as f:
             d = json.load(f)
-        rabt_ui.open_window("http://127.0.0.1:%d/?k=%s" % (d["port"], d["key"]))
-        return True   # a message was already shown if no browser exists
+        c = http.client.HTTPConnection("127.0.0.1", int(d["port"]), timeout=2)
+        c.request("GET", "/?k=" + d["key"])
+        r = c.getresponse()
+        r.read()
+        if r.status == 302:
+            return "http://127.0.0.1:%d/?k=%s" % (d["port"], d["key"])
     except Exception:
-        return False
+        pass
+    return None
 
 
 def main():
+    url = existing_instance_url()
+    if url:                       # Rabt is already running: just show its window again
+        rabt_ui.open_window(url)
+        return
     st = core.State()
     st.rc = RemoteControl()
     ui = rabt_ui.Ui(st)
     try:
         ui.start()
-    except OSError:
-        if reopen_existing():
-            return
-        ui.port = 0
-        ui.httpd = None
-        ui.port = 0
-        raise SystemExit("Rabt is already running, but its window could not be reopened. Close it from Task Manager (python) and try again.")
+    except OSError as e:
+        rabt_ui.message_box("Rabt", "Rabt could not start its window server (%s).\nAn older Rabt may still be running. Close Rabt.exe in Task Manager and start it again." % e)
+        os._exit(1)
     host = core.Host(st)
     try:
         host.start()
     except OSError as e:
-        print("Could not start the phone server:", e)
+        rabt_ui.message_box("Rabt", "Rabt could not open its phone port 45455 (%s).\nAn older Rabt is probably still running. Close Rabt.exe (and python) in Task Manager, then start Rabt again." % e)
+        os._exit(1)
     st.new_pair_code()
     done = threading.Event()
     def quit_():
