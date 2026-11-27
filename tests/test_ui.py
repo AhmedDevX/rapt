@@ -12,11 +12,15 @@ def req(path, data=None, cookie=None, host=None, origin=None):
     if origin: r.add_header("Origin", origin)
     try:
         with urllib.request.urlopen(r) as x: return x.status, x.read(), x.headers
-    except urllib.error.HTTPError as e: return e.code, b"", e.headers
+    except urllib.error.HTTPError as e: return e.code, e.read(), e.headers
 def ok(c, m): print(("PASS " if c else "FAIL ") + m); assert c, m
 ok(req("/api/state")[0] == 403, "state needs cookie")
 ok(req("/?k=wrong")[0] == 403, "index needs key")
-s, body, h = req("/?k=" + ui.key); ok(s == 200 and b"Rabt" in body and "HttpOnly" in h["Set-Cookie"], "index with key sets httponly cookie")
+import http.client
+c = http.client.HTTPConnection("127.0.0.1", 45591); c.request("GET", "/?k=" + ui.key); r = c.getresponse()
+ok(r.status == 302 and r.getheader("Location") == "/" and "HttpOnly" in r.getheader("Set-Cookie"), "key exchanged for cookie, redirect to clean URL")
+s, body, h = req("/", cookie=ui.key); ok(s == 200 and b"Rabt" in body, "clean URL with cookie serves the app")
+s, body, h = req("/"); ok(s == 403 and b"out of date" in body, "no cookie gives friendly page")
 ok(req("/api/state", cookie=ui.key, host="evil.example:45591")[0] == 403, "bad Host rejected (DNS rebinding)")
 ok(req("/api/act", {"op": "quit"}, cookie=ui.key, origin="http://evil.example")[0] == 403, "foreign Origin rejected")
 snap = json.loads(req("/api/state", cookie=ui.key)[1]); ok(snap["name"] == "T" and not snap["full"], "snapshot")

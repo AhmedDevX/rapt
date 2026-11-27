@@ -63,7 +63,7 @@ python tests/test_ui.py     # desktop UI API: auth, host/origin checks, every ac
 Android screenshot test: `cd android && gradle :app:testDebugUnitTest` (needs the demo host from `tests/dev/demo_host.py`, which uses pair code 123456; paths in `tests/dev` are for development).
 
 ## Releases
-Push a tag like `v2.2.0`. The workflow in `.github/workflows/release.yml` builds the APK (Ubuntu) and a single `Rabt.exe` with PyInstaller (Windows), and attaches both to a GitHub Release. You can also run it by hand from Actions; then the files appear as run artifacts.
+Push a tag like `v2.2.1`. The workflow in `.github/workflows/release.yml` builds the APK (Ubuntu) and a single `Rabt.exe` with PyInstaller (Windows), and attaches both to a GitHub Release. You can also run it by hand from Actions; then the files appear as run artifacts.
 
 ## Layout
 `android/` Kotlin app, no third-party libraries. `windows/` Python host (`rabt_core.py` API, `rabt_ui.py` window server, `ui/index.html`, `rabt_rc.py` remote control). `PROTOCOL.md` API description.
@@ -83,3 +83,6 @@ MIT, see LICENSE.
 **نسخ الـ clipboard من الموبايل:** أندرويد يمنع القراءة في الخلفية، فالأسرع: مفتاح "الإرسال التلقائي عند فتح التطبيق"، أو زر الإشعار، أو الاختصار السريع، أو Share > Send to laptop.
 
 **حدود صريحة:** نفس الواي فاي بس، والاتصال HTTP بدون تشفير، وخيار "كل اللابتوب" مقفول افتراضيا وخطير على شبكة مش موثوقة. ما اتجرّبش على موبايل أو ويندوز حقيقي أثناء التطوير.
+
+## Changelog
+- 2.2.1: Fixed the desktop window sometimes showing only "Open Rabt from its own window." The launch key is now exchanged for a cookie and redirected to a clean URL, and each launch uses a fresh browser profile so no old window or stale cookie is restored. Rabt never opens a normal browser tab: if neither Edge nor Chrome is found, it shows a message and exits. Add folder now uses a native Windows dialog (PowerShell), which also works in the .exe.

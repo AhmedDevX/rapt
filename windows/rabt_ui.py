@@ -1,6 +1,6 @@
 """Rabt desktop UI server. Serves the HTML interface on 127.0.0.1 only and opens it in a
 chromeless Edge/Chrome app window. Python standard library only."""
-import os, sys, json, time, uuid, hmac, hashlib, secrets, subprocess, threading, shutil, webbrowser, collections
+import os, sys, json, time, tempfile, uuid, hmac, hashlib, secrets, subprocess, threading, shutil, webbrowser, collections
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
 import rabt_core as core
@@ -81,6 +81,18 @@ class HostClipboard:
 # ---------------------------------------------------------------- folder picker
 def pick_folder():
     """Native folder dialog in a child process (tkinter ships with python.org Python)."""
+    if sys.platform.startswith("win"):
+        ps = ("Add-Type -AssemblyName System.Windows.Forms; $f=New-Object System.Windows.Forms.Form; $f.TopMost=$true; "
+              "$d=New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description='Choose a folder to share with your phone'; "
+              "if($d.ShowDialog($f) -eq 'OK'){[Console]::OutputEncoding=[Text.Encoding]::UTF8; $d.SelectedPath}")
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-STA", "-WindowStyle", "Hidden", "-Command", ps], capture_output=True, timeout=300,
+                               creationflags=0x08000000)
+            return r.stdout.decode("utf-8", "replace").strip()
+        except Exception:
+            return ""
+    if getattr(sys, "frozen", False):
+        return ""
     code = ("import tkinter as tk\nfrom tkinter import filedialog\nr=tk.Tk();r.withdraw();r.attributes('-topmost',True)\n"
             "print(filedialog.askdirectory(title='Choose a folder to share with your phone'))")
     try:
@@ -256,13 +268,15 @@ class Ui:
                 if u.path == "/":
                     q = dict(x.split("=", 1) for x in u.query.split("&") if "=" in x)
                     if hmac.compare_digest(q.get("k", ""), ui.key):
-                        with open(ui.index_path, "rb") as f:
-                            html = f.read()
-                        return self._send(200, html, "text/html", {"Set-Cookie": "rabt_ui=%s; Path=/; HttpOnly; SameSite=Strict" % ui.key})
+                        return self._send(302, b"", "text/plain", {"Location": "/", "Set-Cookie": "rabt_ui=%s; Path=/; HttpOnly; SameSite=Lax" % ui.key})
                     if self._authed():
-                        with open(ui.index_path, "rb") as f:
-                            return self._send(200, f.read(), "text/html")
-                    return self._send(403, "Open Rabt from its own window.", "text/plain")
+                        try:
+                            with open(ui.index_path, "rb") as f:
+                                return self._send(200, f.read(), "text/html")
+                        except OSError as e:
+                            return self._send(500, "Rabt could not find its interface files (%s)." % e, "text/plain")
+                    return self._send(403, "<html><body style='font:16px sans-serif;background:#1e1628;color:#f6ece2;display:grid;place-items:center;height:100vh'>"
+                                           "<div>This Rabt window is out of date.<br>Close it and start Rabt again.</div></body></html>", "text/html")
                 if not self._authed():
                     return self._send(403, {"error": "not allowed"})
                 if u.path == "/api/state":
@@ -316,22 +330,54 @@ def find_browser():
         for env in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
             b = os.environ.get(env)
             if b:
-                cands += [os.path.join(b, "Microsoft", "Edge", "Application", "msedge.exe"),
-                          os.path.join(b, "Google", "Chrome", "Application", "chrome.exe")]
+                cands.append(os.path.join(b, "Microsoft", "Edge", "Application", "msedge.exe"))
+        try:
+            import winreg
+            for exe in ("msedge.exe", "chrome.exe"):
+                for hive in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
+                    try:
+                        with winreg.OpenKey(hive, "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\" + exe) as k:
+                            cands.append(winreg.QueryValue(k, None))
+                    except OSError:
+                        pass
+                if exe == "msedge.exe":
+                    cands.append(shutil.which("msedge") or "")
+        except Exception:
+            pass
+        for env in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA"):
+            b = os.environ.get(env)
+            if b:
+                cands.append(os.path.join(b, "Google", "Chrome", "Application", "chrome.exe"))
+        cands.append(shutil.which("chrome") or "")
     else:
         cands += [shutil.which(n) or "" for n in ("microsoft-edge", "google-chrome", "chromium", "chromium-browser")]
-    return next((c for c in cands if c and os.path.exists(c)), None)
+    return next((c.strip('"') for c in cands if c and os.path.exists(c.strip('"'))), None)
+
+
+def message_box(title, text):
+    if sys.platform.startswith("win"):
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, text, title, 0x10)
+            return
+        except Exception:
+            pass
+    print(title + ": " + text)
 
 
 def open_window(url):
+    """Open Rabt as a chromeless app window. Never opens a normal browser tab.
+    Returns False (after telling the user) if Edge/Chrome is missing or cannot start."""
     exe = find_browser()
-    if exe:
-        prof = os.path.join(core.config_dir(), "ui-profile")
-        try:
-            subprocess.Popen([exe, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1040,720",
-                              "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"])
-            return True
-        except Exception:
-            pass
-    webbrowser.open(url)
-    return False
+    if not exe:
+        message_box("Rabt", "Rabt needs Microsoft Edge or Google Chrome to show its window, and neither was found.\n\n"
+                            "Edge comes with Windows 10 and 11. Install Edge or Chrome, then start Rabt again.")
+        return False
+    prof = tempfile.mkdtemp(prefix="rabt-ui-")   # fresh profile each run: no restored old windows or stale cookies
+    try:
+        subprocess.Popen([exe, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1040,720",
+                          "--no-first-run", "--no-default-browser-check", "--disable-features=Translate"])
+        return True
+    except Exception as e:
+        message_box("Rabt", "Rabt could not open its window (%s)." % e)
+        return False

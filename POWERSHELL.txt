@@ -4,8 +4,8 @@ $REPO = "https://github.com/YOUR-USER/rabt.git"
 
 git init -b main
 git add .
-git commit -m "Rabt 2.2.0"
+git commit -m "Rabt 2.2.1"
 git remote add origin $REPO
 git push -u origin main
-git tag v2.2.0
-git push origin v2.2.0
+git tag v2.2.1
+git push origin v2.2.1

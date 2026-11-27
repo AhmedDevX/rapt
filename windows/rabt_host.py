@@ -13,7 +13,7 @@ def reopen_existing():
         with open(os.path.join(core.config_dir(), "ui.json")) as f:
             d = json.load(f)
         rabt_ui.open_window("http://127.0.0.1:%d/?k=%s" % (d["port"], d["key"]))
-        return True
+        return True   # a message was already shown if no browser exists
     except Exception:
         return False
 
@@ -43,7 +43,8 @@ def main():
         except Exception: pass
         st.save(); done.set()
     ui.quit_cb = quit_
-    rabt_ui.open_window(ui.url())
+    if not rabt_ui.open_window(ui.url()):
+        quit_(); time.sleep(0.2); os._exit(1)
     done.wait()
     time.sleep(0.2)
     os._exit(0)
